@@ -3,34 +3,114 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hi, I’m Alex</title>
+<title>My Website</title>
 <style>
-body{margin:0;background:#f3efe6;color:#1d2b2a;font-family:Georgia,serif;line-height:1.65}
-main{max-width:34rem;margin:0 auto;padding:3rem 1.4rem}
-h1{font-size:2.6rem;margin:0 0 .6rem}
-.lead{font-size:1.15rem;color:#5a6b69}
-h2{font-size:1.25rem;margin-top:2rem;border-bottom:1px solid #d9d2c2;padding-bottom:.4rem}
-.btn{display:inline-block;margin-top:1rem;padding:.85rem 1.5rem;background:#0f5c5a;color:#fff;text-decoration:none;font-weight:600;border-radius:.5rem}
+:root{--bg:#f3efe6;--accent:#0f5c5a;--ink:#1d2b2a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,serif;line-height:1.65}
+main{max-width:34rem;margin:0 auto;padding:2.5rem 1.4rem 6rem}
+#photo{display:none;width:140px;height:140px;border-radius:50%;object-fit:cover;margin-bottom:1rem}
+h1{font-size:2.4rem;line-height:1.1;margin:0 0 .5rem}
+.lead{font-size:1.15rem;opacity:.75;margin:0 0 1.5rem}
+h2{font-size:1.2rem;border-bottom:1px solid currentColor;padding-bottom:.3rem;margin-top:2rem}
+.btn{display:inline-block;padding:.8rem 1.4rem;background:var(--accent);color:#fff;text-decoration:none;border:0;border-radius:.5rem;font:600 1rem system-ui,sans-serif}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+#editBtn{position:fixed;right:1rem;bottom:1rem;z-index:5}
+#panel{display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;padding:1.2rem;z-index:10;font-family:system-ui,sans-serif}
+#panel.open{display:block}
+#panel label{display:block;margin:.9rem 0 .3rem;font-weight:600}
+#panel input,#panel textarea{width:100%;padding:.6rem;font:1rem system-ui,sans-serif;border:1px solid #999;border-radius:.4rem;background:#fff;color:#000}
+#panel input[type=color]{height:2.8rem;padding:.2rem}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;margin:1.4rem 0 3rem}
 </style>
 </head>
 <body>
 <main>
-  <h1>Hi, I’m Ai2en.</h1>
-  <p class="lead">I’m learning to build websites.</p>
-
+  <img id="photo" alt="My photo">
+  <h1 id="vName"></h1>
+  <p class="lead" id="vTag"></p>
   <h2>About me</h2>
-  <p>I love learning new things and turning ideas into something.</p>
-
+  <p id="vAbout"></p>
   <h2>What I enjoy</h2>
-  <ul>
-    <li>Listening</li>
-    <li>Taking burger on walks</li>
-    <li>Trying new moves</li>
-    <li>Learning to code</li>
-  </ul>
-
+  <ul id="vList"></ul>
   <h2>Get in touch</h2>
-  <a class="btn" href="mailto:hello@example.com">Email me</a>
+  <a class="btn" id="vMail">Email me</a>
 </main>
+<button class="btn" id="editBtn">Customize</button>
+
+<div id="panel">
+  <h2>Customize your page</h2>
+  <label>Photo</label><input type="file" id="fPhoto" accept="image/*">
+  <label>Heading</label><input id="fName">
+  <label>Short line under heading</label><input id="fTag">
+  <label>About me</label><textarea id="fAbout" rows="4"></textarea>
+  <label>Hobbies (one per line)</label><textarea id="fHob" rows="5"></textarea>
+  <label>Email (leave empty to hide button)</label><input id="fMail" type="email">
+  <label>Background color</label><input id="fBg" type="color">
+  <label>Button and accent color</label><input id="fAcc" type="color">
+  <div class="row">
+    <button class="btn" id="save">Save</button>
+    <button class="btn ghost" id="copy">Copy settings</button>
+    <button class="btn ghost" id="reset">Reset</button>
+  </div>
+</div>
+
+<script>
+const DEFAULTS={name:"Hi, I’m Alex.",tag:"Welcome to my first website.",about:"Write a few lines about yourself here.",hobbies:"Music\nPhotography\nCooking",email:"hello@example.com",bg:"#f3efe6",accent:"#0f5c5a"};
+const KEY="mysite-v1";
+const $=id=>document.getElementById(id);
+let s={...DEFAULTS},photo="";
+try{s={...DEFAULTS,...JSON.parse(localStorage.getItem(KEY)||"{}")};photo=localStorage.getItem(KEY+"-photo")||""}catch(e){}
+
+function ink(h){const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>140?"#1d2b2a":"#f3efe6"}
+
+function render(){
+  const r=document.documentElement.style;
+  r.setProperty("--bg",s.bg);r.setProperty("--accent",s.accent);r.setProperty("--ink",ink(s.bg));
+  $("vName").textContent=s.name;
+  $("vTag").textContent=s.tag;
+  $("vAbout").textContent=s.about;
+  $("vList").innerHTML="";
+  s.hobbies.split("\n").filter(x=>x.trim()).forEach(h=>{const li=document.createElement("li");li.textContent=h;$("vList").appendChild(li)});
+  $("vMail").href="mailto:"+s.email;
+  $("vMail").style.display=s.email?"inline-block":"none";
+  const p=$("photo");
+  const src=photo||"photo.jpg";
+  if(p.getAttribute("src")!==src)p.src=src;
+}
+$("photo").onload=function(){this.style.display="block"};
+$("photo").onerror=function(){this.style.display="none"};
+
+$("editBtn").onclick=()=>{
+  $("fName").value=s.name;$("fTag").value=s.tag;$("fAbout").value=s.about;
+  $("fHob").value=s.hobbies;$("fMail").value=s.email;$("fBg").value=s.bg;$("fAcc").value=s.accent;
+  $("panel").classList.add("open");
+};
+$("save").onclick=()=>{
+  s={name:$("fName").value,tag:$("fTag").value,about:$("fAbout").value,hobbies:$("fHob").value,email:$("fMail").value,bg:$("fBg").value,accent:$("fAcc").value};
+  try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
+  render();$("panel").classList.remove("open");
+};
+$("reset").onclick=()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+"-photo")}catch(e){}location.reload()};
+$("copy").onclick=()=>{navigator.clipboard.writeText(JSON.stringify(s)).then(()=>alert("Settings copied"),()=>alert("Could not copy"))};
+
+$("fPhoto").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{const img=new Image();
+    img.onload=()=>{
+      const k=Math.min(1,600/Math.max(img.width,img.height)),c=document.createElement("canvas");
+      c.width=img.width*k;c.height=img.height*k;
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      photo=c.toDataURL("image/jpeg",.85);
+      try{localStorage.setItem(KEY+"-photo",photo)}catch(x){}
+      render();
+    };
+    img.src=rd.result;
+  };
+  rd.readAsDataURL(f);
+};
+render();
+</script>
 </body>
-</html>
+                                           </html>
